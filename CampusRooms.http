@@ -1,0 +1,97 @@
+@CampusRooms_HostAddress = http://localhost:5311
+
+### 1. List every room (200 OK)
+GET {{CampusRooms_HostAddress}}/api/rooms
+Accept: application/json
+
+### 2. Get one room by id (200 OK)
+GET {{CampusRooms_HostAddress}}/api/rooms/1
+Accept: application/json
+
+### 3. Get a missing room (404 Not Found)
+GET {{CampusRooms_HostAddress}}/api/rooms/999
+Accept: application/json
+
+### 4. Create a room with valid JSON (201 Created + Location header)
+POST {{CampusRooms_HostAddress}}/api/rooms
+Content-Type: application/json
+
+{
+  "code": "SC-101",
+  "name": "Indoor Court",
+  "seats": 80,
+  "hasProjector": true,
+  "buildingId": 4
+}
+
+### 5. Create a room with invalid fields (400 Bad Request)
+POST {{CampusRooms_HostAddress}}/api/rooms
+Content-Type: application/json
+
+{
+  "code": "",
+  "name": "Bad Room",
+  "seats": 0,
+  "hasProjector": false,
+  "buildingId": 1
+}
+
+### 6. Create a room with non-existent buildingId (400 Bad Request)
+POST {{CampusRooms_HostAddress}}/api/rooms
+Content-Type: application/json
+
+{
+  "code": "XX-999",
+  "name": "Ghost Building Room",
+  "seats": 25,
+  "hasProjector": false,
+  "buildingId": 999
+}
+
+### 7. Create a room with a duplicate code (409 Conflict)
+POST {{CampusRooms_HostAddress}}/api/rooms
+Content-Type: application/json
+
+{
+  "code": "MB-101",
+  "name": "Duplicate Code Room",
+  "seats": 30,
+  "hasProjector": false,
+  "buildingId": 1
+}
+
+### 8. Create a room with wrong Content-Type (415 Unsupported Media Type)
+POST {{CampusRooms_HostAddress}}/api/rooms
+Content-Type: text/plain
+
+code=TXT-01&name=PlainTextRoom&seats=15&hasProjector=false&buildingId=1
+
+### 9. Update the created room (204 No Content - check ID from step 4 if not 6)
+PUT {{CampusRooms_HostAddress}}/api/rooms/6
+Content-Type: application/json
+
+{
+  "code": "SC-101",
+  "name": "Main Indoor Court",
+  "seats": 100,
+  "hasProjector": true,
+  "buildingId": 4
+}
+
+### 10. Update a missing room (404 Not Found)
+PUT {{CampusRooms_HostAddress}}/api/rooms/999
+Content-Type: application/json
+
+{
+  "code": "NO-999",
+  "name": "Missing Room",
+  "seats": 20,
+  "hasProjector": false,
+  "buildingId": 1
+}
+
+### 11. Delete the created room (204 No Content - check ID from step 4 if not 6)
+DELETE {{CampusRooms_HostAddress}}/api/rooms/6
+
+### 12. Delete the same room again (404 Not Found)
+DELETE {{CampusRooms_HostAddress}}/api/rooms/6

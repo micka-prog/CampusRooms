@@ -1,0 +1,43 @@
+﻿@model List<UserRoleViewModel>
+
+<h1>Users</h1>
+
+<table class="table">
+    <tr>
+        <th>Email</th>
+        <th>Roles</th>
+        <th>Change Role</th>
+    </tr>
+    @foreach (UserRoleViewModel user in Model)
+    {
+        bool isAdmin = user.Roles.Contains("Admin");
+        bool isStaff = user.Roles.Contains("Staff");
+        <tr>
+            <td>@user.Email</td>
+            <td>
+                @if (user.Roles.Count == 0)
+                {
+                    <span class="text-muted">none</span>
+                }
+                else
+                {
+                    @string.Join(", ", user.Roles)
+                }
+            </td>
+            <td>
+                <form method="post" asp-controller="Users" asp-action="ToggleRole" asp-route-id="@user.Id" class="d-inline">
+                    <input type="hidden" name="role" value="Staff" />
+                    <button type="submit" class="btn btn-sm @(isStaff ? "btn-outline-danger" : "btn-outline-primary")">
+                        @(isStaff ? "Remove Staff" : "Make Staff")
+                    </button>
+                </form>
+                <form method="post" asp-controller="Users" asp-action="ToggleRole" asp-route-id="@user.Id" class="d-inline ms-1">
+                    <input type="hidden" name="role" value="Admin" />
+                    <button type="submit" class="btn btn-sm @(isAdmin ? "btn-outline-danger" : "btn-outline-secondary")">
+                        @(isAdmin ? "Remove Admin" : "Make Admin")
+                    </button>
+                </form>
+            </td>
+        </tr>
+    }
+</table>
